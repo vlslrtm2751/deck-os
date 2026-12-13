@@ -1,0 +1,83 @@
+{
+  "mail": [
+    {
+      "id": "0409_보안팀_공지",
+      "title": "mail/0409_보안팀_공지",
+      "body": "비밀번호는 소속 프로젝트명 + 입사 연도 끝 두 자리",
+      "chips": []
+    },
+    {
+      "id": "0411_한유리_개인",
+      "title": "mail/0411_한유리_개인",
+      "body": "입사 10주년 휴가 신청 · 서명: 한유리 · ARIADNE팀",
+      "chips": ["ARIADNE", "61"]
+    },
+    {
+      "id": "0412_시설관리",
+      "title": "mail/0412_시설관리",
+      "body": "냉각기 소음 점검 공지",
+      "chips": []
+    }
+  ],
+  "research": [
+    {
+      "id": "ariadne.enc",
+      "title": "research/ariadne.enc",
+      "body": "암호화된 목표 파일",
+      "requiresSu": true,
+      "chips": []
+    },
+    {
+      "id": "ariadne_notes.txt",
+      "title": "research/ariadne_notes.txt",
+      "body": "키 절반은 노드 밖 금고에. 금고는 매트릭스 쪽에서만 열린다.",
+      "requiresSu": true,
+      "chips": []
+    },
+    {
+      "id": "memo_0412.txt",
+      "title": "research/memo_0412.txt",
+      "body": "7층 연구동 출입 기록은 매일 03:00에 초기화",
+      "chips": ["03:00"]
+    }
+  ],
+  "hr": [
+    {
+      "id": "staff_roster.db",
+      "title": "hr/staff_roster.db",
+      "body": "한유리 2061 입사 / 서진 · 외주 보안 점검 · 2070.11 · 계약 해지",
+      "chips": ["61", "서진", "2070"]
+    }
+  ],
+  "sys": {
+    "files": [
+      {
+        "id": "access.log",
+        "title": "sys/access.log",
+        "body": "접근 로그 12줄",
+        "chips": []
+      }
+    ],
+    "accessLog": [
+      { "id": 1, "text": "MOTH-07 02:10 IN", "isToday": true },
+      { "id": 2, "text": "MOTH-07 02:35 OUT", "isToday": true },
+      { "id": 3, "text": "MOTH-07 02:51 IN", "isToday": true },
+      { "id": 4, "text": "MOTH-07 3주 전 03:04 OUT", "isMothLine": true },
+      { "id": 5, "text": "LAMBDA-02 00:31 IN" },
+      { "id": 6, "text": "DELTA-04 01:20 OUT" },
+      { "id": 7, "text": "AURORA-09 01:44 IN" },
+      { "id": 8, "text": "RAVEN-11 03:22 OUT" },
+      { "id": 9, "text": "SIGMA-05 04:01 IN" },
+      { "id": 10, "text": "THETA-10 05:45 OUT" },
+      { "id": 11, "text": "OMEGA-03 06:12 IN" },
+      { "id": 12, "text": "VECTOR-06 07:25 OUT" }
+    ],
+    "mothMemo": "여기 다시 오게 되면, 문 앞에서 기다리는 것한테 고맙다고 해."
+  },
+  "hints": [
+    "메일과 인사 데이터를 함께 보세요.",
+    "0411 개인 메일과 staff_roster.db를 확인하세요.",
+    "정답: ARIADNE + 61"
+  ],
+  "decryptHexPairs": ["A3", "7F", "C1", "9D", "E0", "4B", "2A", "5C"]
+}

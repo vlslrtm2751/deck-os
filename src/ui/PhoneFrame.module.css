@@ -1,0 +1,33 @@
+.viewport {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #070503;
+}
+
+.device {
+  width: min(390px, 100%);
+  min-height: 844px;
+  border: 2px solid #6f4a12;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 2px #241703,
+    0 12px 40px rgba(0, 0, 0, 0.6);
+  background: #140c02;
+  position: relative;
+}
+
+@media (max-width: 430px) {
+  .viewport {
+    padding: 0;
+  }
+
+  .device {
+    width: 100%;
+    min-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+}
