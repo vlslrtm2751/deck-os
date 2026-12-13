@@ -1,0 +1,28 @@
+.glitch {
+  position: relative;
+  display: inline-block;
+  text-transform: uppercase;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  overflow: hidden;
+  clip-path: inset(0 0 0 0);
+}
+
+.glitch::before {
+  transform: translate(-1px, 0);
+  color: #ff6b00;
+  opacity: 0.6;
+}
+
+.glitch::after {
+  transform: translate(1px, 0);
+  color: #fff3cc;
+  opacity: 0.5;
+}
