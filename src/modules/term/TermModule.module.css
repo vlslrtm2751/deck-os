@@ -1,0 +1,84 @@
+.term {
+  background: #021407;
+  color: #39ff6a;
+  border: 1px solid #2a7f43;
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+  font-family: 'Nanum Gothic Coding', 'VT323', monospace;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 22px;
+}
+
+.alert {
+  border: 1px solid #39ff6a;
+  padding: 6px;
+  margin: 0;
+}
+
+.row,
+.meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.list button,
+.panel button,
+.commands button,
+.decrypt button {
+  min-height: 44px;
+  border: 1px solid #39ff6a;
+  background: rgba(57, 255, 106, 0.08);
+  color: inherit;
+  padding: 6px 10px;
+  font-family: inherit;
+}
+
+.active {
+  background: rgba(57, 255, 106, 0.22) !important;
+}
+
+.panel {
+  border: 1px solid #2a7f43;
+  padding: 8px;
+  display: grid;
+  gap: 8px;
+}
+
+.deleted {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.decrypt {
+  display: grid;
+  gap: 8px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.card {
+  min-height: 52px;
+}
+
+.commands {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
