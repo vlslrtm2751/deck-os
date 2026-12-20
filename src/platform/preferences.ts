@@ -1,6 +1,8 @@
+import { storage } from './storage'
+
 export const preferences = {
   get<T>(key: string, fallback: T): T {
-    const raw = localStorage.getItem(key)
+    const raw = storage.getItem(key)
     if (!raw) {
       return fallback
     }
@@ -12,6 +14,6 @@ export const preferences = {
     }
   },
   set<T>(key: string, value: T) {
-    localStorage.setItem(key, JSON.stringify(value))
+    storage.setItem(key, JSON.stringify(value))
   },
 }

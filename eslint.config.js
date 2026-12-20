@@ -5,7 +5,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules'] },
+  // .github/modernize는 IDE 확장이 만든 런타임이라 프로젝트 소스가 아니다.
+  { ignores: ['dist', 'node_modules', '.github/modernize'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

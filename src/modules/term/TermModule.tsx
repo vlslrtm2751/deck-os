@@ -1,169 +1,96 @@
-import { useMemo, useState } from 'react'
-import { commandCosts, formatTraceTime } from '../../core/term/engine'
+import { useEffect, useState } from 'react'
+import { splitBodyByChipWords } from '../../core/term/body'
+import { buildDecryptCards } from '../../core/term/decrypt'
+import { formatTraceTime } from '../../core/term/engine'
 import { node7Content } from '../../core/term/node7'
+import type { TermNodeFile } from '../../core/term/schema'
+import type { FolderKey } from '../../core/term/types'
 import { t } from '../../i18n'
 import { useGameStore } from '../../store/gameStore'
 import styles from './TermModule.module.css'
 
-type FolderKey = 'mail' | 'research' | 'hr' | 'sys'
-type ViewMode = 'files' | 'mail' | 'wipe' | 'decrypt'
+const FOLDER_KEYS: FolderKey[] = ['research', 'hr', 'sys']
+const LOG_FILE_ID = 'access.log'
+const DECRYPT_SEED = 7
+const MISMATCH_REVEAL_MS = 700
 
-const decryptCards = node7Content.decryptHexPairs.flatMap((hex, pairIndex) => [
-  { id: pairIndex * 2, pairId: pairIndex, label: hex },
-  { id: pairIndex * 2 + 1, pairId: pairIndex, label: hex },
-])
+const filesByFolder: Record<FolderKey, TermNodeFile[]> = {
+  research: node7Content.research,
+  hr: node7Content.hr,
+  sys: node7Content.sys.files,
+}
+
+const decryptCards = buildDecryptCards(
+  node7Content.decryptHexPairs,
+  DECRYPT_SEED,
+)
+const cardPairIds = decryptCards.map((card) => card.pairId)
+
+const accessLog = node7Content.sys.accessLog
 
 export const TermModule = () => {
   const {
     term,
-    runCost,
+    selectFolder,
+    selectFile,
+    runLs,
+    runCat,
+    runMail,
+    readMail,
     addChip,
     toggleSuChip,
     attemptSu,
     startDecrypt,
-    resolveDecryptAttempt,
-    openMail,
+    flipDecryptCard,
+    clearDecryptReveal,
+    attemptJackIn,
+    openWipe,
+    inspectLogLine,
     wipeLogLine,
-    setTraceClean,
-    setMothFound,
     setScreen,
   } = useGameStore()
 
-  const [folder, setFolder] = useState<FolderKey>('mail')
-  const [selectedFile, setSelectedFile] = useState<string>('')
-  const [viewMode, setViewMode] = useState<ViewMode>('files')
+  // 힌트 단계는 추적을 쓰지 않는 화면 보조라 컴포넌트에 둔다.
   const [hintStep, setHintStep] = useState(0)
-  const [firstCard, setFirstCard] = useState<number | null>(null)
-  const [revealedCards, setRevealedCards] = useState<number[]>([])
-  const [matchedCards, setMatchedCards] = useState<number[]>([])
-  const [statusMessage, setStatusMessage] = useState('')
 
-  const folderFiles = useMemo(() => {
-    if (folder === 'sys') {
-      return node7Content.sys.files
-    }
-    return node7Content[folder]
-  }, [folder])
-
-  const file = folderFiles.find((item) => item.id === selectedFile)
-
-  const showFile = (fileId: string) => {
-    setSelectedFile(fileId)
-  }
-
-  const onLs = () => runCost(commandCosts.ls)
-
-  const onCat = () => {
-    if (!file) {
-      return
-    }
-    runCost(commandCosts.cat)
-  }
-
-  const onMail = () => {
-    runCost(commandCosts.mailOpen)
-    setViewMode('mail')
-  }
-
-  const onSu = () => {
-    const success =
-      term.selectedSuChips.length === 2 &&
-      term.selectedSuChips.includes('ARIADNE') &&
-      term.selectedSuChips.includes('61')
-    attemptSu()
-    setStatusMessage(success ? t('term.su.success') : t('term.su.failure'))
-  }
-
-  const onDecrypt = () => {
-    if (!term.suAuthorized) {
+  // 틀린 짝은 잠깐 보여 준 뒤 다시 덮는다. 그동안 입력은 core가 막는다.
+  useEffect(() => {
+    if (!term.decrypt.inputLocked) {
       return
     }
 
-    startDecrypt()
-    setViewMode('decrypt')
-  }
+    const timer = setTimeout(clearDecryptReveal, MISMATCH_REVEAL_MS)
+    return () => clearTimeout(timer)
+  }, [term.decrypt.inputLocked, clearDecryptReveal])
 
-  const onWipe = () => {
-    if (selectedFile !== 'access.log') {
-      return
-    }
+  const folderFiles = filesByFolder[term.folder]
+  const folderListed = term.listedFolders.includes(term.folder)
+  const selectedFolderFile = folderFiles.find(
+    (entry) => entry.id === term.selectedFile,
+  )
+  const selectedMail = node7Content.mail.find(
+    (entry) => entry.id === term.selectedFile,
+  )
 
-    setViewMode('wipe')
-  }
-
-  const onLogout = () => {
-    setScreen('hub')
-  }
-
-  const onJackIn = () => {
-    if (term.decrypt.matrixLocked) {
-      setStatusMessage(t('term.decrypt.locked'))
-    }
-  }
-
-  const onMailOpen = (mailId: string) => {
-    openMail(mailId)
-    showFile(mailId)
-  }
-
-  const onPickChip = (chip: string) => {
-    addChip(chip)
-  }
-
-  const onDecryptCard = (cardIndex: number) => {
-    if (term.decrypt.matrixLocked || matchedCards.includes(cardIndex)) {
-      return
-    }
-
-    if (firstCard === null) {
-      setFirstCard(cardIndex)
-      setRevealedCards([cardIndex])
-      return
-    }
-
-    if (firstCard === cardIndex) {
-      return
-    }
-
-    const first = decryptCards[firstCard]
-    const second = decryptCards[cardIndex]
-    const isMatch = first.pairId === second.pairId
-
-    setRevealedCards([firstCard, cardIndex])
-    resolveDecryptAttempt(isMatch)
-
-    if (isMatch) {
-      setMatchedCards((prev) => [...prev, firstCard, cardIndex])
-    }
-
-    setTimeout(() => {
-      setRevealedCards([])
-      setFirstCard(null)
-    }, 350)
-  }
-
-  const onDeleteLog = (
-    lineId: number,
-    isToday: boolean,
-    isMothLine: boolean,
-  ) => {
-    if (isToday) {
-      wipeLogLine(lineId)
-      const remainingToday = node7Content.sys.accessLog.filter(
-        (line) =>
-          line.isToday &&
-          !term.deletedLogLines.includes(line.id) &&
-          line.id !== lineId,
-      )
-      if (remainingToday.length === 0) {
-        setTraceClean(true)
-      }
-    }
-
-    if (isMothLine) {
-      setMothFound(true)
-    }
-  }
+  const renderBody = (entry: TermNodeFile) => (
+    <p className={styles.body}>
+      {splitBodyByChipWords(entry.body, entry.chipWords).map(
+        ({ text, chip }, index) =>
+          chip ? (
+            <button
+              type="button"
+              key={`${text}-${index}`}
+              className={styles.chipWord}
+              onClick={() => addChip(chip)}
+            >
+              {text}
+            </button>
+          ) : (
+            <span key={`${text}-${index}`}>{text}</span>
+          ),
+      )}
+    </p>
+  )
 
   return (
     <div className={styles.term}>
@@ -177,24 +104,20 @@ export const TermModule = () => {
       {term.connectionTerminated && (
         <p className={styles.alert}>{t('term.connectionTerminated')}</p>
       )}
-      {statusMessage && <p className={styles.alert}>{statusMessage}</p>}
+      {term.statusKey && <p className={styles.alert}>{t(term.statusKey)}</p>}
 
       <section className={styles.row}>
         <div>
           <h3>{t('term.pickFolder')}</h3>
           <div className={styles.list}>
-            {(['mail', 'research', 'hr', 'sys'] as FolderKey[]).map((item) => (
+            {FOLDER_KEYS.map((item) => (
               <button
                 type="button"
                 key={item}
-                className={folder === item ? styles.active : ''}
-                onClick={() => {
-                  setFolder(item)
-                  setSelectedFile('')
-                  setViewMode('files')
-                }}
+                className={term.folder === item ? styles.active : ''}
+                onClick={() => selectFolder(item)}
               >
-                {item}
+                {t(`term.folder.${item}`)}
               </button>
             ))}
           </div>
@@ -202,68 +125,111 @@ export const TermModule = () => {
 
         <div>
           <h3>{t('term.pickFile')}</h3>
-          <div className={styles.list}>
-            {folderFiles.map((entry) => (
-              <button
-                type="button"
-                key={entry.id}
-                className={selectedFile === entry.id ? styles.active : ''}
-                onClick={() => showFile(entry.id)}
-              >
-                {entry.title}
-              </button>
-            ))}
-          </div>
+          {folderListed ? (
+            <div className={styles.list}>
+              {folderFiles.map((entry) => (
+                <button
+                  type="button"
+                  key={entry.id}
+                  className={
+                    term.selectedFile === entry.id ? styles.active : ''
+                  }
+                  onClick={() => selectFile(entry.id)}
+                >
+                  {entry.title}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className={styles.muted}>{t('term.ls.hidden')}</p>
+          )}
         </div>
       </section>
 
-      {viewMode === 'mail' && (
+      {term.viewMode === 'files' && (
         <section className={styles.panel}>
-          {node7Content.mail.map((mail) => (
-            <button
-              type="button"
-              key={mail.id}
-              onClick={() => onMailOpen(mail.id)}
-            >
-              {mail.title}
-            </button>
-          ))}
+          <h3>{t('term.body')}</h3>
+          {!selectedFolderFile && (
+            <p className={styles.muted}>{t('term.cat.needFile')}</p>
+          )}
+          {selectedFolderFile &&
+            (term.readFiles.includes(selectedFolderFile.id) ? (
+              renderBody(selectedFolderFile)
+            ) : (
+              <p className={styles.muted}>{t('term.cat.hidden')}</p>
+            ))}
         </section>
       )}
 
-      {viewMode === 'wipe' && (
+      {term.viewMode === 'mail' && (
         <section className={styles.panel}>
-          {node7Content.sys.accessLog.map((line) => (
-            <button
-              type="button"
-              key={line.id}
-              className={
-                term.deletedLogLines.includes(line.id) ? styles.deleted : ''
-              }
-              onClick={() =>
-                onDeleteLog(line.id, line.isToday, line.isMothLine)
-              }
-            >
-              {line.text}
-            </button>
-          ))}
-          {term.flags.moth_found && <p>{node7Content.sys.mothMemo}</p>}
+          <h3>{t('term.mail.title')}</h3>
+          <div className={styles.list}>
+            {node7Content.mail.map((mail) => (
+              <button
+                type="button"
+                key={mail.id}
+                className={term.selectedFile === mail.id ? styles.active : ''}
+                onClick={() => readMail(mail.id)}
+              >
+                {mail.title}
+              </button>
+            ))}
+          </div>
+          {selectedMail &&
+            term.openedMails.includes(selectedMail.id) &&
+            renderBody(selectedMail)}
         </section>
       )}
 
-      {viewMode === 'decrypt' && (
+      {term.viewMode === 'wipe' && (
+        <section className={styles.panel}>
+          <h3>{t('term.wipe.title')}</h3>
+          {accessLog.map((line) => {
+            const deleted = term.deletedLogLines.includes(line.id)
+            return (
+              <div className={styles.logRow} key={line.id}>
+                <button
+                  type="button"
+                  className={deleted ? styles.deleted : ''}
+                  onClick={() => inspectLogLine(line)}
+                  disabled={deleted}
+                >
+                  {line.text}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => wipeLogLine(line.id, accessLog)}
+                  disabled={deleted}
+                >
+                  {t('term.wipe.delete')}
+                </button>
+              </div>
+            )
+          })}
+          {term.flags.moth_found && (
+            <p className={styles.memo}>{node7Content.sys.mothMemo}</p>
+          )}
+        </section>
+      )}
+
+      {term.viewMode === 'decrypt' && (
         <section className={styles.decrypt}>
-          <p>{term.decrypt.progress}%</p>
+          <p>{t('term.decrypt.progress', { n: term.decrypt.progress })}</p>
           <div className={styles.cards}>
             {decryptCards.map((card, index) => {
               const open =
-                revealedCards.includes(index) || matchedCards.includes(index)
+                term.decrypt.revealedCards.includes(index) ||
+                term.decrypt.matchedCards.includes(index)
               return (
                 <button
                   type="button"
                   key={card.id}
-                  className={styles.card}
-                  onClick={() => onDecryptCard(index)}
+                  className={`${styles.card} ${open ? styles.active : ''}`}
+                  onClick={() => flipDecryptCard(index, cardPairIds)}
+                  disabled={
+                    term.decrypt.inputLocked || term.decrypt.matrixLocked
+                  }
                 >
                   {open ? card.label : '##'}
                 </button>
@@ -274,61 +240,47 @@ export const TermModule = () => {
         </section>
       )}
 
-      {file && viewMode !== 'wipe' && viewMode !== 'decrypt' && (
-        <section className={styles.panel}>
-          {file.requiresSu && !term.suAuthorized ? (
-            <p>{t('term.decrypt.needSu')}</p>
-          ) : (
-            <>
-              <p>{file.body}</p>
-              {file.chips.length > 0 && (
-                <div className={styles.list}>
-                  {file.chips.map((chip) => (
-                    <button
-                      type="button"
-                      key={chip}
-                      onClick={() => onPickChip(chip)}
-                    >
-                      {chip}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-        </section>
-      )}
-
       <section className={styles.meta}>
         <div>
           <h3>{t('term.chips')}</h3>
-          <div className={styles.list}>
-            {term.chips.map((chip) => (
-              <button
-                type="button"
-                key={chip}
-                className={
-                  term.selectedSuChips.includes(chip) ? styles.active : ''
-                }
-                onClick={() => toggleSuChip(chip)}
-              >
-                {chip}
-              </button>
-            ))}
-          </div>
+          {term.chips.length > 0 ? (
+            <div className={styles.list}>
+              {term.chips.map((chip) => (
+                <button
+                  type="button"
+                  key={chip}
+                  className={
+                    term.selectedSuChips.includes(chip) ? styles.active : ''
+                  }
+                  onClick={() => toggleSuChip(chip)}
+                >
+                  {chip}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className={styles.muted}>{t('term.chips.empty')}</p>
+          )}
         </div>
 
         <div>
           <h3>{t('term.flags')}</h3>
-          <ul>
+          <ul className={styles.flags}>
             {term.flags.trace_clean && <li>{t('term.flag.trace_clean')}</li>}
             {term.flags.moth_found && <li>{t('term.flag.moth_found')}</li>}
+            {!term.flags.moth_line_kept && (
+              <li>{t('term.flag.moth_line_kept')}</li>
+            )}
           </ul>
         </div>
 
-        <div>
+        <div className={styles.hint}>
           <h3>{t('term.hint')}</h3>
-          <p>{hintStep > 0 ? node7Content.hints[hintStep - 1] : '-'}</p>
+          <p className={styles.muted}>
+            {hintStep > 0
+              ? node7Content.hints[hintStep - 1]
+              : t('term.hint.empty')}
+          </p>
           <button
             type="button"
             onClick={() =>
@@ -343,32 +295,32 @@ export const TermModule = () => {
       </section>
 
       <footer className={styles.commands}>
-        <button type="button" onClick={onLs}>
+        <button type="button" onClick={runLs}>
           {t('term.command.ls')}
         </button>
-        <button type="button" onClick={onCat}>
+        <button type="button" onClick={() => runCat(selectedFolderFile)}>
           {t('term.command.cat')}
         </button>
-        <button type="button" onClick={onMail}>
+        <button type="button" onClick={runMail}>
           {t('term.command.mail')}
         </button>
-        <button type="button" onClick={onSu}>
+        <button type="button" onClick={attemptSu}>
           {t('term.command.su')}
         </button>
-        <button type="button" onClick={onDecrypt}>
+        <button type="button" onClick={startDecrypt}>
           {t('term.command.decrypt')}
         </button>
-        <button type="button" onClick={onWipe}>
+        <button type="button" onClick={() => openWipe(LOG_FILE_ID)}>
           {t('term.command.wipe')}
         </button>
         <button
           type="button"
           className={term.decrypt.matrixLocked ? styles.active : ''}
-          onClick={onJackIn}
+          onClick={attemptJackIn}
         >
           {t('term.command.jackIn')}
         </button>
-        <button type="button" onClick={onLogout}>
+        <button type="button" onClick={() => setScreen('hub')}>
           {t('term.command.logout')}
         </button>
       </footer>

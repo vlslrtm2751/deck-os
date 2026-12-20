@@ -1,0 +1,6 @@
+dist
+node_modules
+package-lock.json
+
+# IDE 확장이 만든 런타임. 프로젝트 소스가 아니다.
+.github/modernize

@@ -6,18 +6,30 @@
   padding: 12px;
   display: grid;
   gap: 10px;
-  font-family: 'Nanum Gothic Coding', 'VT323', monospace;
+  align-content: start;
+  font-family: 'Nanum Gothic Coding', monospace;
+  font-size: 15px;
+}
+
+.term h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: normal;
+  opacity: 0.75;
 }
 
 .header {
   display: flex;
   justify-content: space-between;
-  font-size: 22px;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 20px;
+  white-space: nowrap;
 }
 
 .alert {
   border: 1px solid #39ff6a;
-  padding: 6px;
+  padding: 8px;
   margin: 0;
 }
 
@@ -34,16 +46,14 @@
   gap: 6px;
 }
 
-.list button,
-.panel button,
-.commands button,
-.decrypt button {
-  min-height: 44px;
-  border: 1px solid #39ff6a;
+.term button {
+  border-color: #39ff6a;
   background: rgba(57, 255, 106, 0.08);
-  color: inherit;
-  padding: 6px 10px;
-  font-family: inherit;
+}
+
+.term button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .active {
@@ -55,11 +65,62 @@
   padding: 8px;
   display: grid;
   gap: 8px;
+  align-content: start;
+}
+
+.body {
+  margin: 0;
+  line-height: 1.9;
+  word-break: keep-all;
+}
+
+/* 본문 속 강조 단어. 탭하면 단서 칩이 된다. */
+.chipWord {
+  min-height: 44px;
+  padding: 0 8px;
+  margin: 0 2px;
+  border-style: dashed !important;
+  background: rgba(57, 255, 106, 0.16);
+  font: inherit;
+  color: inherit;
+}
+
+.muted {
+  margin: 0;
+  opacity: 0.65;
+}
+
+.logRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
+
+.logRow button:first-child {
+  text-align: left;
 }
 
 .deleted {
   opacity: 0.4;
   text-decoration: line-through;
+}
+
+.memo {
+  margin: 0;
+  border: 1px dashed #39ff6a;
+  padding: 8px;
+}
+
+.flags {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.hint {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
 }
 
 .decrypt {
