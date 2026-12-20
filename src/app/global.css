@@ -9,24 +9,8 @@ body,
   min-height: 100%;
 }
 
+/* 폰트는 @fontsource 패키지로 자체 호스팅한다 (src/main.tsx의 import 참고). */
+
 button {
   cursor: pointer;
-}
-
-@font-face {
-  font-family: 'VT323';
-  src: local('VT323');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Nanum Gothic Coding';
-  src: local('Nanum Gothic Coding');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'IBM Plex Sans KR';
-  src: local('IBM Plex Sans KR');
-  font-display: swap;
 }

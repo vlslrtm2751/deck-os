@@ -13,6 +13,9 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-sans-kr": "^5.3.1",
+    "@fontsource/nanum-gothic-coding": "^5.3.1",
+    "@fontsource/vt323": "^5.3.1",
     "inkjs": "^2.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
