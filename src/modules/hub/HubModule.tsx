@@ -26,6 +26,7 @@ export const HubModule = ({ onOpenTerm }: HubModuleProps) => (
         type="button"
         key={moduleItem.key}
         className={`${styles.icon} ${moduleItem.open ? styles.open : styles.locked}`}
+        disabled={!moduleItem.open}
         onClick={moduleItem.open ? onOpenTerm : undefined}
       >
         <strong>{t(`hub.${moduleItem.key}`)}</strong>

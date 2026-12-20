@@ -2,11 +2,13 @@
   min-height: inherit;
   background: #140c02;
   color: #ffb000;
-  font-family: 'VT323', 'IBM Plex Sans KR', sans-serif;
+  /* 한글 본문은 IBM Plex Sans KR, 제목과 수치는 아래에서 따로 지정한다. */
+  font-family: 'IBM Plex Sans KR', sans-serif;
+  font-size: 15px;
   position: relative;
   padding: 12px;
   display: grid;
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto 1fr;
   gap: 10px;
 }
 
@@ -14,20 +16,38 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 32px;
+  gap: 10px;
+}
+
+.title {
+  font-family: 'VT323', monospace;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 시계는 24시간제 HH:MM. 고정폭이라 분이 바뀌어도 폭이 흔들리지 않는다. */
+.clock {
+  font-family: 'Nanum Gothic Coding', monospace;
+  font-size: 18px;
+  white-space: nowrap;
 }
 
 .scanlineToggle {
-  min-height: 44px;
-  justify-self: start;
-  border: 1px solid #ffb000;
-  background: transparent;
-  color: inherit;
-  font-family: inherit;
-  font-size: 24px;
-  padding: 0 10px;
+  border-color: #ffb000;
+  font-size: 14px;
+}
+
+.scanlineToggle[aria-pressed='true'] {
+  background: rgba(255, 176, 0, 0.18);
 }
 
 .main {
   display: grid;
+  align-content: start;
 }

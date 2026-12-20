@@ -2,25 +2,34 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
+  align-content: start;
 }
 
+/*
+ * 390px 기준 한 칸이 약 84px. aspect-ratio로 정사각형을 잡아 두면
+ * 부모 그리드가 세로로 늘어나도 아이콘이 따라 늘어나지 않는다.
+ */
 .icon {
-  min-height: 88px;
+  aspect-ratio: 1 / 1;
   border-radius: 12px;
-  border: 1px solid;
-  background: transparent;
-  color: inherit;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 8px;
-  font-size: 20px;
-  font-family: inherit;
+  gap: 4px;
+  padding: 4px;
+  text-align: center;
+}
+
+.icon strong {
+  font-family: 'VT323', monospace;
+  font-size: 19px;
+  line-height: 1;
 }
 
 .icon span {
-  font-size: 16px;
+  font-size: 12px;
+  opacity: 0.8;
 }
 
 .open {
@@ -32,4 +41,5 @@
   border-style: dashed;
   border-color: #664619;
   color: #8c6a37;
+  cursor: default;
 }

@@ -231,7 +231,7 @@ export const TermModule = () => {
                     term.decrypt.inputLocked || term.decrypt.matrixLocked
                   }
                 >
-                  {open ? card.label : '##'}
+                  {open ? card.label : t('term.decrypt.cardBack')}
                 </button>
               )
             })}
