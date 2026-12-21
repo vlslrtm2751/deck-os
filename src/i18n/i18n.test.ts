@@ -4,42 +4,66 @@ import { t } from './index'
 
 const dictionary = ko as Record<string, string>
 
-// node:fs 대신 Vite의 glob을 쓴다. 앱 tsconfig에는 node 타입이 없고,
-// 이 테스트만을 위해 들여올 이유도 없다.
-const screenSources = import.meta.glob('../**/*.tsx', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>
+/**
+ * .tsx만 보면 statusKey처럼 core가 정하고 화면이 t(term.statusKey)로 받는 키를
+ * 통째로 놓친다. 이름이 바뀔 때 가장 조용히 깨지는 게 바로 그쪽이라 .ts까지 본다.
+ * 테스트 파일은 키 문자열을 단언 용도로 들고 있으니 뺀다.
+ */
+const sources = Object.entries(
+  import.meta.glob('../**/*.{ts,tsx}', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }) as Record<string, string>,
+).filter(([file]) => !file.includes('.test.'))
 
-/** t('어떤.키') 처럼 통째로 적힌 키만 모은다. 조립되는 키는 건너뛴다. */
-const usedKeys = (): { key: string; file: string }[] =>
-  Object.entries(screenSources).flatMap(([file, source]) =>
-    [...source.matchAll(/\bt\(\s*'([^'${}]+)'/g)].map((match) => ({
-      key: match[1],
-      file,
-    })),
+/** 'term.*' 'hub.*' 'app.*' 모양으로 통째로 적힌 문자열. 조립되는 키는 못 본다. */
+const literalKeys = (): { key: string; file: string }[] =>
+  sources.flatMap(([file, source]) =>
+    [...source.matchAll(/'((?:term|hub|app)\.[A-Za-z0-9_.]+)'/g)].map(
+      (match) => ({ key: match[1], file }),
+    ),
   )
 
+/** 런타임에 조립되는 키 묶음. 리터럴로는 잡히지 않으니 접두사로 봐준다. */
+const TEMPLATE_FAMILIES = ['hub.', 'term.folder.']
+
 describe('i18n dictionary', () => {
-  it('reads at least one screen to check', () => {
-    expect(usedKeys().length).toBeGreaterThan(10)
+  it('actually finds keys to check, in core as well as the screens', () => {
+    const keys = literalKeys()
+    const fromCore = keys.filter(({ file }) => file.includes('/core/'))
+
+    expect(keys.length).toBeGreaterThan(20)
+    expect(fromCore.length).toBeGreaterThan(5)
   })
 
-  it('has an entry for every literal key the screens ask for', () => {
-    const missing = usedKeys()
+  it('has an entry for every literal key the code asks for', () => {
+    const missing = literalKeys()
       .filter(({ key }) => !(key in dictionary))
       .map(({ key, file }) => `${key} (${file})`)
 
     expect(missing).toEqual([])
   })
 
-  it('reads the MOTH flag as a state rather than a field name', () => {
-    expect(t('term.flag.moth_line_deleted')).toBe('MOTH 기록 삭제됨')
+  it('has no entry that nothing asks for', () => {
+    const used = new Set(literalKeys().map(({ key }) => key))
+    const orphans = Object.keys(dictionary).filter(
+      (key) =>
+        !used.has(key) &&
+        !TEMPLATE_FAMILIES.some((prefix) => key.startsWith(prefix)),
+    )
+
+    expect(orphans).toEqual([])
+  })
+
+  it('keeps a label for every family built at runtime', () => {
+    for (const key of ['hub.msg', 'hub.box', 'term.folder.research']) {
+      expect(dictionary[key]).toBeDefined()
+    }
   })
 
   it('falls back to the key itself when one is missing', () => {
-    expect(t('term.flag.moth_line_kept')).toBe('term.flag.moth_line_kept')
+    expect(t('__nonexistent.key__')).toBe('__nonexistent.key__')
   })
 
   it('fills in numbered placeholders', () => {
