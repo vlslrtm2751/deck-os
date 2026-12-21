@@ -7,12 +7,19 @@ import type { TermFlags, TermState } from './types'
  */
 export const TERM_PERSIST_VERSION = 1
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null
+/** 배열은 제외한다. 배열이 통과하면 부분 복원 분기를 잘못 타게 된다. */
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 
+// 칩은 중복이 없어야 한다. 평소에는 addChip이 막지만 저장본은 그 길을 거치지
+// 않으므로 여기서 한 번 더 거른다.
 const migrateChips = (value: unknown): string[] =>
   Array.isArray(value)
-    ? value.filter((chip): chip is string => typeof chip === 'string')
+    ? [
+        ...new Set(
+          value.filter((chip): chip is string => typeof chip === 'string'),
+        ),
+      ]
     : []
 
 const migrateFlags = (value: unknown, fallback: TermFlags): TermFlags => {
@@ -38,6 +45,40 @@ const migrateFlags = (value: unknown, fallback: TermFlags): TermFlags => {
  * 나머지는 새 접속 기본값으로 채운다. 플래그는 새로 생긴 항목의
  * 기본값과 합쳐 빠진 자리가 없게 한다.
  */
+const TERM_ARRAY_FIELDS = [
+  'chips',
+  'selectedSuChips',
+  'deletedLogLines',
+  'listedFolders',
+  'readFiles',
+  'openedMails',
+] as const
+
+/**
+ * 화면에 그대로 내줘도 되는 모양인지 본다. 크래시를 냈던 건 배열 자리가
+ * undefined인 경우라 그 자리들을 집중해서 확인한다.
+ */
+export const isTermState = (value: unknown): value is TermState => {
+  if (!isRecord(value)) {
+    return false
+  }
+
+  if (!TERM_ARRAY_FIELDS.every((field) => Array.isArray(value[field]))) {
+    return false
+  }
+
+  if (!isRecord(value.flags) || !isRecord(value.decrypt)) {
+    return false
+  }
+
+  return (
+    Array.isArray(value.decrypt.revealedCards) &&
+    Array.isArray(value.decrypt.matchedCards) &&
+    typeof value.trace === 'number' &&
+    typeof value.viewMode === 'string'
+  )
+}
+
 export const migrateTermState = (value: unknown): TermState => {
   const fresh = createInitialTermState()
 

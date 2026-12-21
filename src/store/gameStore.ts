@@ -20,16 +20,17 @@ import {
   toggleSuChip,
   wipeLogLine,
 } from '../core/term/engine'
-import { TERM_PERSIST_VERSION, migrateTermState } from '../core/term/migrate'
+import { storage } from '../platform/storage'
+import { STORE_PERSIST_VERSION, migratePersistedState } from './persist'
+import type { Screen } from './screen'
 import type {
   AccessLogLine,
   FolderKey,
   TermFile,
   TermState,
 } from '../core/term/types'
-import { storage } from '../platform/storage'
 
-export type Screen = 'hub' | 'term'
+export type { Screen }
 
 interface GameStore {
   currentScreen: Screen
@@ -55,14 +56,6 @@ interface GameStore {
   clearTerminationNotice: () => void
   resetForNode: () => void
 }
-
-interface SavedShape {
-  currentScreen?: unknown
-  term?: unknown
-}
-
-const isSavedShape = (value: unknown): value is SavedShape =>
-  typeof value === 'object' && value !== null
 
 /** 모든 판정은 core에 있다. 스토어는 상태를 갈아끼우기만 한다. */
 export const useGameStore = create<GameStore>()(
@@ -118,15 +111,11 @@ export const useGameStore = create<GameStore>()(
     {
       name: 'deck-os-store',
       storage: createJSONStorage(() => storage),
-      version: TERM_PERSIST_VERSION,
+      version: STORE_PERSIST_VERSION,
       // 옛 저장본은 term 필드가 모자라 그대로 쓰면 TERM에서 터진다.
-      migrate: (persisted) => {
-        const saved = isSavedShape(persisted) ? persisted : {}
-        return {
-          currentScreen: saved.currentScreen === 'term' ? 'term' : 'hub',
-          term: migrateTermState(saved.term),
-        }
-      },
+      // zustand가 넘겨주는 저장 버전을 그대로 넘겨 단계를 밟게 한다.
+      migrate: (persisted, version) =>
+        migratePersistedState(persisted, version),
       partialize: (state) => ({
         currentScreen: state.currentScreen,
         term: state.term,
