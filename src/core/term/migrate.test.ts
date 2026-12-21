@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { createInitialTermState } from './engine'
-import { TERM_PERSIST_VERSION, migrateTermState } from './migrate'
+import {
+  TERM_PERSIST_VERSION,
+  isRecord,
+  isTermState,
+  migrateTermState,
+} from './migrate'
 
 /** main 버전(version 0)이 저장하던 term 모양. */
 const version0Term = {
@@ -96,6 +101,29 @@ describe('migrateTermState', () => {
     expect(migrated.chips).toEqual(['ARIADNE', '61'])
     expect(migrated.flags.trace_clean).toBe(false)
     expect(migrated.flags.moth_found).toBe(true)
+  })
+
+  it('drops duplicate chips a save should never have held', () => {
+    // 평소에는 addChip이 막지만 저장본은 그 길을 거치지 않는다. 중복이 남으면
+    // 칩 목록이 같은 key로 두 번 그려지고 하나를 눌러도 둘 다 반응한다.
+    const migrated = migrateTermState({ chips: ['ARIADNE', 'ARIADNE', '61'] })
+
+    expect(migrated.chips).toEqual(['ARIADNE', '61'])
+  })
+
+  it('treats an array as unreadable rather than a partial save', () => {
+    // isRecord가 배열을 통과시키면 부분 복원 분기를 잘못 타고,
+    // 결과가 우연히 같아 테스트가 운으로 통과하게 된다.
+    expect(isRecord([])).toBe(false)
+    expect(isRecord({})).toBe(true)
+    expect(isRecord(null)).toBe(false)
+  })
+
+  it('knows a complete term from a half-built one', () => {
+    expect(isTermState(createInitialTermState())).toBe(true)
+    expect(isTermState(version0Term)).toBe(false)
+    expect(isTermState({})).toBe(false)
+    expect(isTermState(null)).toBe(false)
   })
 
   it('is on version 1', () => {
