@@ -53,7 +53,7 @@
   "term.flags": "플래그",
   "term.flag.trace_clean": "trace_clean",
   "term.flag.moth_found": "moth_found",
-  "term.flag.moth_line_kept": "moth_line_kept",
+  "term.flag.moth_line_deleted": "MOTH 기록 삭제됨",
   "term.hint": "힌트",
   "term.hint.next": "다음 힌트",
   "term.hint.empty": "-"

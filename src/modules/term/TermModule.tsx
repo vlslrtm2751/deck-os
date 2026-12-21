@@ -269,7 +269,7 @@ export const TermModule = () => {
             {term.flags.trace_clean && <li>{t('term.flag.trace_clean')}</li>}
             {term.flags.moth_found && <li>{t('term.flag.moth_found')}</li>}
             {!term.flags.moth_line_kept && (
-              <li>{t('term.flag.moth_line_kept')}</li>
+              <li>{t('term.flag.moth_line_deleted')}</li>
             )}
           </ul>
         </div>
