@@ -488,5 +488,12 @@ export const attemptJackIn = (state: TermState): TermState =>
     state.decrypt.matrixLocked ? 'term.decrypt.locked' : 'term.jackIn.needKey',
   )
 
+/**
+ * 접속 종료 안내를 내린다. 끊긴 접속을 두고 떠났다가 돌아오면 추적이 가득 찬
+ * 새 접속이라, 그때까지 배너가 남아 있으면 안 된다.
+ */
+export const clearTerminationNotice = (state: TermState): TermState =>
+  state.connectionTerminated ? { ...state, connectionTerminated: false } : state
+
 export const clearStatus = (state: TermState): TermState =>
   state.statusKey === null ? state : withStatus(state, null)

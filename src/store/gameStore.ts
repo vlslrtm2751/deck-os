@@ -6,6 +6,7 @@ import {
   attemptSu,
   clearDecryptReveal,
   clearStatus,
+  clearTerminationNotice,
   createInitialTermState,
   flipDecryptCard,
   inspectLogLine,
@@ -63,7 +64,14 @@ export const useGameStore = create<GameStore>()(
     (set) => ({
       currentScreen: 'hub',
       term: createInitialTermState(),
-      setScreen: (screen) => set({ currentScreen: screen }),
+      // TERM에 다시 들어가는 건 새 접속이다. 지난 접속의 종료 배너를 들고
+      // 들어가지 않는다.
+      setScreen: (screen) =>
+        set((state) => ({
+          currentScreen: screen,
+          term:
+            screen === 'term' ? clearTerminationNotice(state.term) : state.term,
+        })),
       selectFolder: (folder) =>
         set((state) => ({ term: selectFolder(state.term, folder) })),
       selectFile: (fileId) =>
@@ -96,9 +104,7 @@ export const useGameStore = create<GameStore>()(
         })),
       clearStatus: () => set((state) => ({ term: clearStatus(state.term) })),
       clearTerminationNotice: () =>
-        set((state) => ({
-          term: { ...state.term, connectionTerminated: false },
-        })),
+        set((state) => ({ term: clearTerminationNotice(state.term) })),
       resetForNode: () =>
         set((state) => ({
           term: {
@@ -116,9 +122,11 @@ export const useGameStore = create<GameStore>()(
       // zustand가 넘겨주는 저장 버전을 그대로 넘겨 단계를 밟게 한다.
       migrate: (persisted, version) =>
         migratePersistedState(persisted, version),
+      // 종료 안내는 그 접속에서만 뜻이 있다. 저장해 두면 새로고침한 뒤
+      // 가득 찬 추적 옆에 남는다.
       partialize: (state) => ({
         currentScreen: state.currentScreen,
-        term: state.term,
+        term: { ...state.term, connectionTerminated: false },
       }),
     },
   ),

@@ -4,6 +4,7 @@ import {
   applyTraceCost,
   attemptSu,
   clearDecryptReveal,
+  clearTerminationNotice,
   commandCosts,
   createInitialTermState,
   flipDecryptCard,
@@ -319,5 +320,29 @@ describe('connection terminated notice', () => {
 
     expect(state.connectionTerminated).toBe(true)
     expect(state.statusKey).toBeNull()
+  })
+})
+
+describe('clearTerminationNotice', () => {
+  it('drops the banner so a new connection starts clean', () => {
+    const terminated = applyTraceCost(createInitialTermState(), TRACE_MAX)
+    expect(terminated.connectionTerminated).toBe(true)
+
+    const reentered = clearTerminationNotice(terminated)
+    expect(reentered.connectionTerminated).toBe(false)
+    expect(reentered.trace).toBe(TRACE_MAX)
+  })
+
+  it('keeps chips and flags when the notice goes', () => {
+    let state = addChip(createInitialTermState(), 'ARIADNE')
+    state = applyTraceCost(state, TRACE_MAX)
+    state = clearTerminationNotice(state)
+
+    expect(state.chips).toEqual(['ARIADNE'])
+  })
+
+  it('leaves a live connection untouched', () => {
+    const live = createInitialTermState()
+    expect(clearTerminationNotice(live)).toBe(live)
   })
 })
