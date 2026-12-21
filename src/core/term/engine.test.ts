@@ -10,6 +10,7 @@ import {
   inspectLogLine,
   readMail,
   resolveDecryptAttempt,
+  TRACE_MAX,
   runCat,
   runLs,
   runMail,
@@ -309,5 +310,14 @@ describe('node reset at zero trace', () => {
 
     state = runLs(state)
     expect(state.trace).toBe(19)
+  })
+})
+
+describe('connection terminated notice', () => {
+  it('is announced once, by the banner alone', () => {
+    const state = applyTraceCost(createInitialTermState(), TRACE_MAX)
+
+    expect(state.connectionTerminated).toBe(true)
+    expect(state.statusKey).toBeNull()
   })
 })

@@ -71,8 +71,10 @@ const resetNodeRuntime = (state: TermState): TermState => ({
   ...createInitialTermState(),
   chips: state.chips,
   flags: state.flags,
+  // 접속 종료는 connectionTerminated 배너가 알린다. statusKey에 같은 문구를
+  // 넣으면 한 화면에 두 번 뜬다.
   connectionTerminated: true,
-  statusKey: 'term.connectionTerminated',
+  statusKey: null,
 })
 
 const withStatus = (state: TermState, statusKey: string | null): TermState => ({
