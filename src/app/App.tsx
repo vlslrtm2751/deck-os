@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { formatClock24 } from '../core/clock'
 import { t } from '../i18n'
 import { HubModule } from '../modules/hub/HubModule'
 import { TermModule } from '../modules/term/TermModule'
@@ -23,17 +24,21 @@ export const App = () => {
     <PhoneFrame>
       <div className={styles.app}>
         <header className={styles.header}>
-          <GlitchText>{t('app.title')}</GlitchText>
-          <div>{time.toLocaleTimeString('ko-KR', { hour12: false })}</div>
+          <div className={styles.title}>
+            <GlitchText>{t('app.title')}</GlitchText>
+          </div>
+          <div className={styles.toolbar}>
+            <span className={styles.clock}>{formatClock24(time)}</span>
+            <button
+              type="button"
+              className={styles.scanlineToggle}
+              aria-pressed={scanlines}
+              onClick={() => setScanlines((value) => !value)}
+            >
+              {t('app.scanlines')}
+            </button>
+          </div>
         </header>
-
-        <button
-          type="button"
-          className={styles.scanlineToggle}
-          onClick={() => setScanlines((value) => !value)}
-        >
-          {t('app.scanlines')}
-        </button>
 
         <main className={styles.main}>
           {currentScreen === 'hub' ? (

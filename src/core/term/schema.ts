@@ -1,10 +1,16 @@
 import { z } from 'zod'
 
+/** 본문 속 강조 단어와 거기서 얻는 단서 칩의 대응. */
+const chipWordSchema = z.object({
+  word: z.string().min(1),
+  chip: z.string().min(1),
+})
+
 const fileSchema = z.object({
   id: z.string(),
   title: z.string(),
   body: z.string(),
-  chips: z.array(z.string()).default([]),
+  chipWords: z.array(chipWordSchema).default([]),
   requiresSu: z.boolean().default(false),
 })
 
@@ -29,3 +35,5 @@ export const termNodeSchema = z.object({
 })
 
 export type TermNodeContent = z.infer<typeof termNodeSchema>
+export type TermNodeFile = z.infer<typeof fileSchema>
+export type ChipWord = z.infer<typeof chipWordSchema>
