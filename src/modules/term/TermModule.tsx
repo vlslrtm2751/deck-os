@@ -63,6 +63,14 @@ export const TermModule = () => {
     return () => clearTimeout(timer)
   }, [term.decrypt.inputLocked, clearDecryptReveal])
 
+  // 플래그는 올라왔을 때만 보여 준다. 칩 칸과 마찬가지로 비어 있으면
+  // 제목만 남지 않도록 빈 상태 문구를 둔다.
+  const raisedFlags = [
+    term.flags.trace_clean && 'term.flag.trace_clean',
+    term.flags.moth_found && 'term.flag.moth_found',
+    !term.flags.moth_line_kept && 'term.flag.moth_line_deleted',
+  ].filter((key): key is string => typeof key === 'string')
+
   const folderFiles = filesByFolder[term.folder]
   const folderListed = term.listedFolders.includes(term.folder)
   const selectedFolderFile = folderFiles.find(
@@ -265,13 +273,15 @@ export const TermModule = () => {
 
         <div>
           <h3>{t('term.flags')}</h3>
-          <ul className={styles.flags}>
-            {term.flags.trace_clean && <li>{t('term.flag.trace_clean')}</li>}
-            {term.flags.moth_found && <li>{t('term.flag.moth_found')}</li>}
-            {!term.flags.moth_line_kept && (
-              <li>{t('term.flag.moth_line_deleted')}</li>
-            )}
-          </ul>
+          {raisedFlags.length > 0 ? (
+            <ul className={styles.flags}>
+              {raisedFlags.map((key) => (
+                <li key={key}>{t(key)}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.muted}>{t('term.flags.empty')}</p>
+          )}
         </div>
 
         <div className={styles.hint}>

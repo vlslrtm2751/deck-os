@@ -49,6 +49,7 @@
   "term.chips": "단서 칩",
   "term.chips.empty": "아직 없음",
   "term.flags": "플래그",
+  "term.flags.empty": "아직 없음",
   "term.flag.trace_clean": "오늘 기록 삭제됨",
   "term.flag.moth_found": "서진의 메모 발견",
   "term.flag.moth_line_deleted": "MOTH 기록 삭제됨",
