@@ -5,7 +5,6 @@ import {
   attemptJackIn,
   attemptSu,
   clearDecryptReveal,
-  clearStatus,
   clearTerminationNotice,
   createInitialTermState,
   flipDecryptCard,
@@ -53,9 +52,7 @@ interface GameStore {
   openWipe: (logFileId: string) => void
   inspectLogLine: (line: AccessLogLine) => void
   wipeLogLine: (lineId: number, accessLog: readonly AccessLogLine[]) => void
-  clearStatus: () => void
   clearTerminationNotice: () => void
-  resetForNode: () => void
 }
 
 /** 모든 판정은 core에 있다. 스토어는 상태를 갈아끼우기만 한다. */
@@ -102,17 +99,8 @@ export const useGameStore = create<GameStore>()(
         set((state) => ({
           term: wipeLogLine(state.term, lineId, accessLog),
         })),
-      clearStatus: () => set((state) => ({ term: clearStatus(state.term) })),
       clearTerminationNotice: () =>
         set((state) => ({ term: clearTerminationNotice(state.term) })),
-      resetForNode: () =>
-        set((state) => ({
-          term: {
-            ...createInitialTermState(),
-            chips: state.term.chips,
-            flags: state.term.flags,
-          },
-        })),
     }),
     {
       name: 'deck-os-store',

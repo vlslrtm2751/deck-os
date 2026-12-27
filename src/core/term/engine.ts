@@ -494,6 +494,3 @@ export const attemptJackIn = (state: TermState): TermState =>
  */
 export const clearTerminationNotice = (state: TermState): TermState =>
   state.connectionTerminated ? { ...state, connectionTerminated: false } : state
-
-export const clearStatus = (state: TermState): TermState =>
-  state.statusKey === null ? state : withStatus(state, null)
