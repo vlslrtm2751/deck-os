@@ -33,7 +33,16 @@
   margin: 0;
 }
 
-.row,
+/*
+ * 390px에서 폴더와 파일을 나란히 두면 폴더 칸이 화면 절반뿐이라
+ * "research" 하나에 다 먹히고 hr/sys가 다음 줄로 넘어간다. 파일 이름도
+ * 길어서 둘 다 좁다. 위아래로 쌓아 각자 전체 폭을 쓰게 한다.
+ */
+.row {
+  display: grid;
+  gap: 8px;
+}
+
 .meta {
   display: grid;
   grid-template-columns: 1fr 1fr;
