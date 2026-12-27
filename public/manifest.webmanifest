@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "DECK//OS",
   "short_name": "DECK//OS",
   "description": "사이버펑크 모바일 스토리 게임",
@@ -27,12 +28,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ]
 }
